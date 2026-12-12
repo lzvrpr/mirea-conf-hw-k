@@ -1,0 +1,6 @@
+[flake8]
+max-line-length = 80
+# Метод NAME в Lark Transformer обязан повторять имя терминала.
+per-file-ignores =
+    src/parser.py:N802
+    src_clean/parser.py:N802
