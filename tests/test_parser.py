@@ -2,6 +2,7 @@
 
 import unittest
 
+from src.evaluator import build_constants
 from src.model import Addition, Array, Call, ConfigError, Number, Reference
 from src.parser import parse
 
@@ -75,6 +76,16 @@ class ParseTest(unittest.TestCase):
             parse("x = !(1. + 2.;")
         self.assertIn("столбец", str(context.exception))
 
+    def test_empty_call_arguments(self):
+        """Пустой список аргументов не превращается в None."""
+        constant = parse("x = !(max());")[0]
+        self.assertEqual(constant.value.arguments, [])
+
+    def test_call_without_arguments(self):
+        """Вызов функции без аргументов — ошибка, а не падение."""
+        with self.assertRaises(ConfigError):
+            build_constants(parse("x = !(max());"))
+
     def test_empty_text(self):
         """Пустой текст не содержит объявлений."""
         with self.assertRaises(ConfigError):
@@ -83,9 +94,8 @@ class ParseTest(unittest.TestCase):
     def test_reserved_names(self):
         """Имена max и concat нельзя объявлять как константы."""
         for name in ("max", "concat"):
-            with self.subTest(name=name):
-                with self.assertRaises(ConfigError):
-                    parse(f"{name} = 1.;")
+            with self.subTest(name=name), self.assertRaises(ConfigError):
+                parse(f"{name} = 1.;")
 
 
 if __name__ == "__main__":

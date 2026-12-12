@@ -9,8 +9,10 @@ import unittest
 from xml.etree import ElementTree
 
 import main
+from src.evaluator import build_constants
 from src.model import ConfigError
 from src.parser import parse
+from src.xmlout import to_xml
 
 
 class MainTest(unittest.TestCase):
@@ -67,9 +69,23 @@ class MainTest(unittest.TestCase):
             code = error.code
         self.assertEqual(code, 2)
 
+    def test_convert_returns_xml(self):
+        """Функция convert переводит текст в XML."""
+        text = main.convert("a = 2.; b = !(a + 1.);")
+        root = ElementTree.fromstring(text)
+        self.assertEqual(root[1][0].text, "3.0")
+
 
 class ModuleTest(unittest.TestCase):
     """Проверка прямого вызова модулей."""
+
+    def test_full_pipeline(self):
+        """Разбор, вычисление и вывод согласованы."""
+        tree = parse('name = @"n"; n = !(1. + 2.);')
+        text = to_xml(build_constants(tree))
+        root = ElementTree.fromstring(text)
+        self.assertEqual(root[0][0].text, "n")
+        self.assertEqual(root[1][0].text, "3.0")
 
     def test_error_has_position(self):
         """Синтаксическая ошибка содержит координаты."""
